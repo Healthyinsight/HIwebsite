@@ -1,0 +1,126 @@
+name: Deploy to Cloudflare
+
+# healthyinsight.eu runs as the Cloudflare Worker `hiweb`, built with the
+# OpenNext adapter. Same pattern as EmenaiHQ/emenai:
+#   - pull request: build + upload a preview version (own workers.dev URL)
+#   - push to main: build + deploy to production (custom domains in wrangler.jsonc)
+#
+# Required repo secrets:
+#   CLOUDFLARE_API_TOKEN   template "Edit Cloudflare Workers"
+#   CLOUDFLARE_ACCOUNT_ID
+# Optional repo secrets, pushed to the Worker as runtime secrets when present:
+#   RESEND_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY, NOTION_API_KEY
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Articles published from Notion are pushed to main with GITHUB_TOKEN, which
+  # does not trigger `push` workflows. Deploy after that workflow instead.
+  workflow_run:
+    workflows: ['Publish Article from Notion']
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-${{ github.event_name == 'pull_request' && github.event.pull_request.number || 'production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # Public values, inlined into the client bundle at build time.
+  NEXT_PUBLIC_SUPABASE_URL: https://uxkvoufthddyqopwwdun.supabase.co
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4a3ZvdWZ0aGRkeXFvcHd3ZHVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg5Nzg3MDksImV4cCI6MjA5NDU1NDcwOX0.JTY8HhCmmmQRXi-Hh4h6z739Xl2EytLl-O8WvF-vYXs
+
+jobs:
+  preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      # Runs `next build` (with the prebuild guards) and bundles the Worker.
+      - name: Build
+        run: npx opennextjs-cloudflare build
+
+      - name: Upload preview version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing in repo secrets."
+            exit 1
+          fi
+          # Preview versions need an existing Worker. The first time, create it
+          # on workers.dev only (wrangler.jsonc has no custom domains yet).
+          if ! npx wrangler deployments list >/dev/null 2>&1; then
+            echo "Worker does not exist yet, creating it on workers.dev"
+            npx opennextjs-cloudflare deploy
+          fi
+          ALIAS="pr-${{ github.event.pull_request.number }}"
+          OUT=$(npx opennextjs-cloudflare upload -- --preview-alias "$ALIAS" 2>&1) || { echo "$OUT"; exit 1; }
+          echo "$OUT"
+          URL=$(grep -o "https://$ALIAS-[^ ]*workers\.dev" <<<"$OUT" | head -n1)
+          echo "### Preview: ${URL:-no URL found}" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Build
+        run: npx opennextjs-cloudflare build
+
+      - name: Deploy to Cloudflare Workers (production)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing in repo secrets."
+            exit 1
+          fi
+          npx opennextjs-cloudflare deploy
+
+      - name: Sync runtime secrets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+        run: |
+          node -e '
+            const keys = ["RESEND_API_KEY", "SUPABASE_URL", "SUPABASE_ANON_KEY", "NOTION_API_KEY"];
+            const out = {};
+            for (const k of keys) if (process.env[k]) out[k] = process.env[k];
+            const missing = keys.filter(k => !out[k]);
+            if (missing.length) console.log("::warning::Not in repo secrets, not synced: " + missing.join(", "));
+            require("fs").writeFileSync("/tmp/secrets.json", JSON.stringify(out));
+          '
+          if [ "$(cat /tmp/secrets.json)" != "{}" ]; then
+            npx wrangler secret bulk /tmp/secrets.json
+          fi
+          rm -f /tmp/secrets.json

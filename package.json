@@ -9,10 +9,14 @@
     "lint": "next lint",
     "sync:sources": "node scripts/sync-sources.mjs",
     "check:citations": "node scripts/check-citations.mjs",
-    "prebuild": "node scripts/check-citations.mjs && node scripts/check-contrast.mjs && node scripts/check-copy.mjs",
+    "prebuild": "node scripts/build-article-bodies.mjs && node scripts/check-citations.mjs && node scripts/check-contrast.mjs && node scripts/check-copy.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:copy": "node scripts/check-copy.mjs",
-    "report:citations": "node scripts/report-citation-gaps.mjs"
+    "report:citations": "node scripts/report-citation-gaps.mjs",
+    "predev": "node scripts/build-article-bodies.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@notionhq/client": "^5.22.0",
@@ -28,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
+    "@opennextjs/cloudflare": "^1.21.0",
     "@tailwindcss/typography": "^0.5.13",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -37,6 +42,7 @@
     "eslint-config-next": "^15.5.15",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
   }
 }

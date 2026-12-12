@@ -1,6 +1,5 @@
-import fs from 'node:fs'
-import path from 'node:path'
 import matter from 'gray-matter'
+import { getRawArticleSource } from './articleBodies'
 
 /**
  * Reading time computed from the actual body, not from a CMS field.
@@ -12,7 +11,6 @@ import matter from 'gray-matter'
  */
 
 const WORDS_PER_MINUTE = 200
-const CONTENT_DIR = path.join(process.cwd(), 'content', 'articles')
 
 /** Strips MDX markup that is not prose, so word count reflects what is read. */
 function toProse(mdx: string): string {
@@ -33,9 +31,9 @@ function countWords(text: string): number {
  * local file. Callers fall back to the stored value in that case.
  */
 export function computeReadingMinutes(slug: string): number | null {
-  const file = path.join(CONTENT_DIR, `${slug}.mdx`)
-  if (!fs.existsSync(file)) return null
-  const { content } = matter(fs.readFileSync(file, 'utf8'))
+  const raw = getRawArticleSource(slug)
+  if (raw === null) return null
+  const { content } = matter(raw)
   const words = countWords(toProse(content))
   if (words === 0) return null
   return Math.max(1, Math.round(words / WORDS_PER_MINUTE))

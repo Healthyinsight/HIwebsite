@@ -10,8 +10,7 @@ import RelatedArticles from '@/components/RelatedArticles'
 import ArticleNewsletterBlock from '@/components/ArticleNewsletterBlock'
 import { getSourcesForSlug } from '@/lib/sources'
 import { compileMDX } from 'next-mdx-remote/rsc'
-import fs from 'node:fs/promises'
-import path from 'node:path'
+import { getRawArticleSource } from '@/lib/articleBodies'
 import { pillarGradients } from '@/lib/pillars'
 import { logger } from '@/lib/logger'
 import { getTrailForArticle } from '@/lib/trails'
@@ -91,11 +90,11 @@ export default async function ArticlePage(
   // Split after the "Here's what to do" section so a newsletter block can sit
   // mid-article, at the point a reader has just got the protocol. Falls back to
   // a single block when the article does not use that heading.
-  const mdxFilePath = path.join(process.cwd(), 'content', 'articles', `${slug}.mdx`)
   let mdxContent: ReactElement | null = null
   let mdxRest: ReactElement | null = null
   try {
-    const source = await fs.readFile(mdxFilePath, 'utf8')
+    const source = getRawArticleSource(slug)
+    if (source === null) throw Object.assign(new Error('no local MDX'), { code: 'ENOENT' })
     const components = { ...mdxComponents, Cite: makeCite(sources) }
     const options = { parseFrontmatter: true }
     const [head, tail] = splitAfterProtocolSection(source)
