@@ -1,0 +1,28 @@
+// Cloudflare Worker for healthyinsight.eu, built with the OpenNext adapter.
+// Deploy runs from GitHub Actions (.github/workflows/deploy-cloudflare.yml).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hiweb",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "hiweb" }],
+  // Custom domains are added at cutover, once the worker is verified on
+  // workers.dev and the old DNS records pointing at Vercel are removed:
+  // "routes": [
+  //   { "pattern": "healthyinsight.eu", "custom_domain": true },
+  //   { "pattern": "www.healthyinsight.eu", "custom_domain": true }
+  // ],
+  "observability": { "enabled": true },
+  // Public values only. Secrets (RESEND_API_KEY, SUPABASE_ANON_KEY,
+  // NOTION_API_KEY) are set with `wrangler secret put`, never here.
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://uxkvoufthddyqopwwdun.supabase.co"
+  }
+}

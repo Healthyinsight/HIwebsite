@@ -12,7 +12,8 @@
 - **Email:** Resend API via `/api/subscribe` route
 - **Content:** Article metadata in `src/lib/articles.ts`; article bodies in `content/articles/*.mdx` (rendered with `next-mdx-remote`)
 - **Sources:** `hi-sources.json`, generated from Notion by `npm run sync:sources`. Never hand-edit it
-- **Deployment:** Vercel (auto-deploys from `main`)
+- **Deployment:** Cloudflare Worker `hiweb` via OpenNext (`wrangler.jsonc`, `open-next.config.ts`, `.github/workflows/deploy-cloudflare.yml`). Vercel still auto-deploys from `main` until the move is approved and finished
+- **No runtime filesystem:** article MDX is inlined at build time (`scripts/build-article-bodies.mjs` → `src/generated/`, read via `src/lib/articleBodies.ts`). Never use `node:fs` in request code; Workers have no project files. MDX compiles with `new Function`, which Workers forbid, so pages must be prerendered
 - **Default branch:** `main` — always target `main` when creating PRs, never `master`
 - **Language:** English throughout
 
