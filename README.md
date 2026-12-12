@@ -8,7 +8,7 @@ Next.js 15 website for Healthy Insight. Evidence-based health content platform.
 - **Styling:** Tailwind CSS + inline styles
 - **Content:** Article metadata in `src/lib/articles.ts`, MDX in `content/articles/`
 - **Fonts:** DM Serif Display + DM Sans (Google Fonts)
-- **Hosting:** Vercel
+- **Hosting:** Cloudflare Workers (Worker `hiweb`, OpenNext adapter)
 
 ## Local Development
 
@@ -40,9 +40,9 @@ npm run dev
 
 ## Deployment
 
-Deployed automatically on Vercel when merged to `main`.
+Merging to `main` deploys to the Cloudflare Worker `hiweb` via `.github/workflows/deploy-cloudflare.yml`. Pull requests get a preview URL (`pr-<number>-hiweb.healthyinsight.workers.dev`, linked in the job summary).
 
-**DNS:** Point `healthyinsight.eu` CNAME to Vercel.
+**Domains:** `healthyinsight.eu` and `www.healthyinsight.eu` are Worker custom domains (`wrangler.jsonc`); Cloudflare manages their DNS records.
 
 ## Content approval workflow
 

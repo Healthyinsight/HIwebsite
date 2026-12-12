@@ -3,7 +3,7 @@ const nextConfig = {
   // Cloudflare Workers have no Next.js image optimizer; the only <Image> is
   // the local logo, so serve originals.
   images: { unoptimized: true },
-  // Security headers, moved here from vercel.json so every host serves them.
+  // Security headers for every response.
   async headers() {
     return [
       {

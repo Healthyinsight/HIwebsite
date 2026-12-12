@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, DM_Serif_Display } from 'next/font/google'
 import Script from 'next/script'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
 import Nav from '@/components/Nav'
 import { organizationSchema, personSchema, websiteSchema, jsonLd } from '@/lib/schema'
 import { EvidenceIQProvider } from '@/components/EvidenceIQProvider'
@@ -90,8 +88,6 @@ export default function RootLayout({
             {children}
           </ToastProvider>
         </EvidenceIQProvider>
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   )

@@ -1,7 +1,7 @@
 # The Path Tracker: fixes needed in the `path-by-hi` project
 
 **Not this repo.** `tracker.healthyinsight.eu` is served by the `path-by-hi`
-Vercel project. Every item below has to be fixed there. This file exists so the
+Cloudflare Worker (repo `Healthyinsight/path-by-hi`). Every item below has to be fixed there. This file exists so the
 findings are not lost, per M10 of the 2026-08 UX audit.
 
 Verified against the served response on 2026-08-18.
