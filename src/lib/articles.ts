@@ -17,6 +17,17 @@ export interface ArticleMeta {
   evidenceStrength?: 'strong' | 'mixed' | 'early'
   evidenceNote?: string
   /**
+   * One-sentence conclusion shown as "The verdict" at the top of the article.
+   * Falls back to the first TL;DR bullet, then the excerpt.
+   */
+  verdict?: string
+  /**
+   * Optional header illustration (path under /public). Follows the hero style
+   * guide in docs/article-design.md. Without it the header draws generated
+   * contour art from the slug.
+   */
+  heroImage?: { src: string; alt: string }
+  /**
    * Canonical full article on the publication host. Used when local MDX is missing or empty.
    * Set explicitly to override the default `https://healthyinsight.beehiiv.com/articles/{slug}`.
    */
@@ -50,6 +61,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'race-day-nutrition',
+    verdict: 'Most race-day crashes are a fueling shortfall, not a fitness problem: plan your carbs per hour and take them by the clock.',
     title: 'Race Day Nutrition: What the Research Recommends',
     excerpt: 'A complete, research-backed guide to race day nutrition for endurance athletes: how to carb load, what to eat for breakfast, and how to fuel mid-race.',
     pillar: 'nutrition',
@@ -187,6 +199,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'sleep-for-performance',
+    verdict: 'Seven to nine hours a night is the evidence-based target, and getting more of it is the cheapest performance gain available.',
     title: 'Sleep for Performance',
     excerpt: 'Discover why 7-9 hours of sleep is critical for athletic performance. Evidence-based strategies to optimize sleep and boost recovery.',
     pillar: 'recovery',
