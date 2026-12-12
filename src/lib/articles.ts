@@ -41,6 +41,7 @@ const PUBLICATION_ARCHIVE_BASE = 'https://healthyinsight.beehiiv.com/articles' a
 const articleSeeds: ArticleMeta[] = [
   {
     slug: 'fuel-during-training',
+    verdict: 'Carbs during training only pay off in sessions longer than about 60 minutes; for anything shorter, water is enough.',
     title: 'Fuel During Training: When You Need Carbs and How to Avoid Energy Crashes',
     excerpt: 'The evidence on intra-workout nutrition. When carbohydrates actually matter, and when they don\'t.',
     pillar: 'nutrition',
@@ -81,6 +82,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'fitness-recovery-what-works',
+    verdict: 'Recovery has a clear order: sleep, fuel and load management first; gadgets like ice baths and compression come last.',
     title: 'Fitness Recovery: What Works vs What\'s Hype',
     excerpt: 'The evidence points to a clear recovery order. Sleep. Fuel. Load. Stress. Tools. Most "recovery hacks" sit lower than you might think.',
     pillar: 'recovery',
@@ -101,6 +103,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'intermediate-strength-training',
+    verdict: 'Past the beginner stage, progress comes from planning volume and intensity in blocks and deloading on purpose, not from trying harder.',
     title: 'Intermediate Strength Training: Optimize Your Training Variables',
     excerpt: 'Once the basics are solid, the variables that drive further progress become more nuanced. Evidence-based guidance for the intermediate lifter.',
     pillar: 'motion',
@@ -113,6 +116,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'advanced-strength-programming-blocks-fatigue-deloads',
+    verdict: 'Give each training block one job, track a few fatigue signals, and deload before performance drops rather than after.',
     title: 'Advanced Strength Programming: Blocks, Fatigue, and Deloads',
     excerpt:
       'Block periodization, fatigue signals, and proactive deloads: how to organize training so volume builds capacity, intensity expresses strength, and you peak instead of burning out.',
@@ -134,6 +138,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'sleep-extension-performance-protocols',
+    verdict: 'Sleeping longer improved sprint speed, reaction time and mood in a small Stanford study; promising, but based on 11 players.',
     title: 'Sleep Extension and Performance Protocols: A Deep Dive',
     excerpt: 'The science of sleep extension for athletes. What the Stanford basketball study actually showed and how to apply it.',
     pillar: 'recovery',
@@ -153,6 +158,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'managing-sleep-around-competition',
+    verdict: 'The 2-3 nights before a race matter more than the night before, so bank sleep early and plan travel around your body clock.',
     title: 'Managing Sleep Around Competition and Travel',
     excerpt: 'Travel disrupts sleep. Competition nerves disrupt sleep. Here\'s what the evidence says about managing both.',
     pillar: 'recovery',
@@ -165,6 +171,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'sleep-quality-optimization',
+    verdict: 'How you sleep matters as much as how long: temperature, light and timing are the well-replicated levers for better sleep quality.',
     title: 'Sleep Quality Optimization: Beyond Duration',
     excerpt: 'Seven hours of poor sleep isn\'t equivalent to seven hours of quality sleep. The evidence on what actually improves sleep architecture.',
     pillar: 'recovery',
@@ -177,6 +184,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'sleep-and-recovery-guide-for-athletes',
+    verdict: 'Protect sleep with a caffeine cutoff, sensible training times and a stable pre-race week; read HRV as a trend, not a nightly score.',
     title: 'Sleep and Recovery: A Guide for Athletes',
     excerpt:
       'Practical sleep strategies for athletes: managing training schedules, travel, competition stress, and recovery monitoring.',
@@ -219,6 +227,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'strength-training-for-beginners',
+    verdict: 'Beginners progress fastest of anyone: 2-3 full-body sessions a week of compound lifts, adding reps or weight over time, is enough.',
     title: 'Strength Training for Beginners',
     excerpt: 'Evidence-based foundations for building strength. Volume, intensity, frequency, and progression, what the research actually shows for beginners.',
     pillar: 'motion',
@@ -239,6 +248,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'strength-progression-5-steps-to-sustainable-gains',
+    verdict: 'Change one variable at a time, keep a few reps in reserve, and log every session so you know what actually worked.',
     title: 'Strength Progression: 5 Steps to Sustainable Gains',
     excerpt:
       'How to progress load, reps, and sets without burning out: one progression lane at a time, RIR on big lifts, simple logging, and proactive deloads.',
@@ -261,6 +271,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'build-your-running-base-8-12-weeks-to-sustainable-speed',
+    verdict: 'Build speed by keeping about 80% of your running easy, increasing volume gradually, and adding two strength sessions a week.',
     title: 'Build Your Running Base: 8–12 Weeks to Sustainable Speed',
     excerpt:
       'Build a strong aerobic base in 8–12 weeks with the right mix of low-intensity running, strength work, and recovery.',
@@ -283,6 +294,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'strength-for-runners',
+    verdict: 'Heavy strength training twice a week makes trained runners more economical, with gains showing within 6-10 weeks.',
     title: 'Strength for Runners: 5 Exercises for Running Economy and Durability',
     excerpt: 'Strength training makes you a better runner. The evidence on which exercises actually improve running economy and reduce injury risk.',
     pillar: 'motion',
@@ -302,6 +314,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'zone-2-reality-check',
+    verdict: 'Most people doing "Zone 2" are training harder than they think; if you cannot speak in full sentences, slow down.',
     title: 'Zone 2 Reality Check: The Myth-Buster Checklist',
     excerpt: 'Everyone talks about Zone 2. Most people don\'t actually train in it. A research-backed checklist to verify your Zone 2 training is what you think it is.',
     pillar: 'motion',
@@ -321,6 +334,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'vo2max-physiological-mechanisms',
+    verdict: 'Your VO₂ max ceiling is often set by how well your muscles use oxygen, not by how much your heart delivers.',
     title: 'VO2 Max: Physiological Mechanisms and Research Frontiers',
     excerpt: 'A deep dive into the physiology of VO2 max. What limits it, how it adapts, and what cutting-edge research reveals about its ceiling.',
     pillar: 'motion',
@@ -333,6 +347,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'vo2max-training-advanced-protocols',
+    verdict: 'Once early VO₂ max gains stall, vary intervals and train in planned blocks: different on purpose, not harder forever.',
     title: 'VO2 Max Training: Advanced Protocols and Periodization',
     excerpt: 'Advanced interval structures, block periodization, and how to sequence VO2 max training within a full program.',
     pillar: 'motion',
@@ -345,6 +360,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'vo2-max-why-this-number-predicts-longevity',
+    verdict: 'Higher aerobic fitness is consistently linked to longer life, and most people can raise it within weeks with mostly easy training plus some hard intervals.',
     title: 'VO₂ Max: Why This Number Predicts How Long You\'ll Live',
     excerpt:
       'What VO₂ max measures, why it tracks longevity and performance, and how to start improving it with simple cardio and one weekly hard session.',
@@ -367,6 +383,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'how-to-improve-vo2max-12-week-plan',
+    verdict: 'With mostly easy running plus one or two hard interval sessions a week, VO₂ max can rise 5-15% in 12 weeks.',
     title: 'How to Improve Your VO2 Max: The 12-Week Plan',
     excerpt: 'A structured 12-week plan to meaningfully improve your VO2 max. Built on the evidence for training frequency, intensity distribution, and progression.',
     pillar: 'motion',
@@ -388,6 +405,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'vo2-max-4x4-intervals-evidence-based-protocol',
+    verdict: 'Four 4-minute intervals at 90-95% of max heart rate is the most replicated session for raising VO₂ max.',
     title: 'VO₂ Max with 4×4 Intervals: The Evidence-Based Protocol',
     excerpt: 'The most researched protocol for raising your aerobic ceiling. How 4-minute intervals at 90–95% max HR force cardiac adaptation and why the duration is critical.',
     pillar: 'motion',
@@ -407,6 +425,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'progressive-overload-science-based-methods',
+    verdict: 'Keep making progress by adding reps before weight, in small steps, and judging progress over weeks rather than single workouts.',
     title: 'The Complete Guide to Progressive Overload: Science-Based Methods',
     excerpt: 'The fundamental law of physical adaptation. How to systematically increase load, reps, and volume to keep making progress without hitting a plateau.',
     pillar: 'motion',
@@ -426,6 +445,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'group-training-run-clubs-science',
+    verdict: 'Running with others makes the same pace feel easier; use groups for hard or long sessions and run recovery days alone.',
     title: 'The Science of Group Training: Why Run Clubs Make You Faster',
     excerpt: 'Social facilitation is a proven physiological phenomenon. Running with others lowers your RPE and lets you run faster at the same perceived effort.',
     pillar: 'motion',
@@ -445,6 +465,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'advanced-fueling-glucose-fructose-gut-training',
+    verdict: 'Mixing glucose with fructose and training your gut lets you absorb far more than 60 g of carbs an hour without GI distress.',
     title: 'Advanced Fueling: Glucose-Fructose Ratios and Gut Training',
     excerpt: 'Why your gut limits carbohydrate absorption to 60g/hr on glucose alone, and how combining fructose and gut training unlocks 90–120g/hr without GI distress.',
     pillar: 'nutrition',
@@ -464,6 +485,7 @@ const articleSeeds: ArticleMeta[] = [
   },
   {
     slug: 'set-goals-that-last-smart-goals-lasting-motivation',
+    verdict: 'Pair one outcome goal with two process goals you control, plan for obstacles, and give a new routine at least four weeks.',
     title: 'Set Goals That Last: A Guide to SMART Goals and Lasting Motivation',
     excerpt:
       'Build sustainable habits with evidence-based goal-setting strategies that work long-term.',

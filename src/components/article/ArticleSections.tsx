@@ -21,10 +21,10 @@ export type SectionKind =
 
 const headingRules: [RegExp, SectionKind][] = [
   [/^here'?s the thing/i, 'hook'],
-  [/^here'?s what to do|^how to use it|^the protocol/i, 'protocol'],
+  [/^here'?s what to do|^what to do|^how to use it|^the protocol|^\d+ [\w-]*\s?steps/i, 'protocol'],
   [/^what the (research|studies|evidence) (shows?|says?)|^the evidence/i, 'evidence'],
   [/^why it works|^how it works|^the mechanism/i, 'mechanism'],
-  [/^avoid these mistakes|^common mistakes|^mistakes to avoid/i, 'mistakes'],
+  [/^avoid these mistakes|^common mistakes|mistakes to avoid/i, 'mistakes'],
   [/^the bottom line|^bottom line/i, 'bottom-line'],
   [/^sources$|^references$/i, 'sources'],
 ]
@@ -40,17 +40,29 @@ export interface RawSection {
   source: string
 }
 
-/** Strips frontmatter and splits at level-2 headings, keeping each heading with its body. */
+/** A numbered sub-step written as its own `##` heading, e.g. "## 1) Find your baseline". */
+const STEP_HEADING = /^## (\d+[).:]|(step|protocol|phase|week)s? \d)/i
+
+/**
+ * Strips frontmatter and splits at level-2 headings, keeping each heading with
+ * its body. Numbered step headings stay inside the section before them and are
+ * demoted to `###`, so a protocol written as "## 1) ..." stays one card.
+ */
 export function splitSections(source: string): RawSection[] {
   const body = source.replace(/^---\n[\s\S]*?\n---\n?/, '')
-  const parts = body.split(/^(?=## (?!#))/m)
-  return parts
-    .filter(p => p.trim().length > 0)
-    .map((p, i) => {
-      const m = p.match(/^## (.+)$/m)
-      if (!m || !p.startsWith('## ')) return { kind: i === 0 ? 'intro' : 'plain', source: p } as RawSection
-      return { kind: kindForHeading(m[1]), source: p }
-    })
+  const sections: RawSection[] = []
+  for (const part of body.split(/^(?=## (?!#))/m)) {
+    if (part.trim().length === 0) continue
+    const m = part.match(/^## (.+)$/m)
+    if (!m || !part.startsWith('## ')) {
+      sections.push({ kind: sections.length === 0 ? 'intro' : 'plain', source: part })
+    } else if (STEP_HEADING.test(part) && sections.length > 0) {
+      sections[sections.length - 1].source += '\n' + part.replace(/^## /, '### ')
+    } else {
+      sections.push({ kind: kindForHeading(m[1]), source: part })
+    }
+  }
+  return sections
 }
 
 const eyebrowFor: Partial<Record<SectionKind, string>> = {
