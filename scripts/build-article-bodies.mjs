@@ -1,6 +1,6 @@
 // Inlines content/articles/*.mdx into src/generated/articleBodies.json so the
 // site never reads the filesystem at request time. Cloudflare Workers have no
-// project files on disk; Vercel did. Runs as part of `prebuild`.
+// project files on disk. Runs as part of `prebuild`.
 import fs from 'node:fs'
 import path from 'node:path'
 

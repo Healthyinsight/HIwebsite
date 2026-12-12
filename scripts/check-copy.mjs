@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const ROOTS = ['src', 'content']
 const EXTS = new Set(['.ts', '.tsx', '.mdx'])
-const SKIP_DIRS = new Set(['node_modules', '.next', '.git', '.vercel'])
+const SKIP_DIRS = new Set(['node_modules', '.next', '.git', '.open-next'])
 
 /** Wrong spellings mapped to the canonical product name. */
 const PRODUCT_NAMES = [
