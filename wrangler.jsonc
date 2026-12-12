@@ -13,12 +13,12 @@
     "binding": "ASSETS"
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "hiweb" }],
-  // Custom domains are added at cutover, once the worker is verified on
-  // workers.dev and the old DNS records pointing at Vercel are removed:
-  // "routes": [
-  //   { "pattern": "healthyinsight.eu", "custom_domain": true },
-  //   { "pattern": "www.healthyinsight.eu", "custom_domain": true }
-  // ],
+  // Custom domains: Cloudflare owns the DNS records for these names. A new
+  // name needs any existing A/CNAME record removed before the deploy.
+  "routes": [
+    { "pattern": "healthyinsight.eu", "custom_domain": true },
+    { "pattern": "www.healthyinsight.eu", "custom_domain": true }
+  ],
   "observability": { "enabled": true },
   // Public values only. Secrets (RESEND_API_KEY, SUPABASE_ANON_KEY,
   // NOTION_API_KEY) are set with `wrangler secret put`, never here.
