@@ -16,10 +16,19 @@ import { logger } from '@/lib/logger'
 import { getTrailForArticle } from '@/lib/trails'
 import { levelDescription, levelLabel } from '@/lib/levels'
 import { articleSchema, breadcrumbSchema, jsonLd } from '@/lib/schema'
+import EvidenceSummary from '@/components/article/EvidenceSummary'
+import ArticleHeroArt from '@/components/article/ArticleHeroArt'
+import { ArticleChart, parseChartSpec } from '@/components/article/ArticleCharts'
+import { SectionFrame, sectionComponentOverrides, splitSections } from '@/components/article/ArticleSections'
+import type { SectionKind } from '@/components/article/ArticleSections'
+import { buildEvidenceProfile } from '@/lib/evidenceProfile'
+import type { Source } from '@/lib/sources'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import type { ReactElement } from 'react'
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react'
+import { isValidElement } from 'react'
 
 export const revalidate = 60
 export const dynamicParams = true
@@ -52,25 +61,24 @@ export async function generateMetadata(
   }
 }
 
-const evidenceBadgeStyles: Record<string, { background: string; color: string; border: string; label: string }> = {
-  strong: { background: 'var(--sky)', color: 'var(--blue)', border: '1px solid var(--blue-pale)', label: 'Strong evidence' },
-  mixed:  { background: 'var(--sand)', color: 'var(--navy)', border: '1px solid var(--sand)', label: 'Mixed evidence' },
-  early:  { background: '#F5F0E8', color: '#6B5E4A', border: '1px solid var(--sand)', label: 'Early-stage evidence' },
-}
-
 /**
- * Splits an MDX body at the heading that follows "Here's what to do".
- * Returns [head, tail]; tail is null when the heading is absent or is the last
- * section, so the caller renders one uninterrupted body.
+ * Fenced ```json blocks with a "chart" key render as figures; every other code
+ * block falls through to a plain <pre>.
  */
-function splitAfterProtocolSection(source: string): [string, string | null] {
-  const start = source.search(/^##\s+Here's what to do\s*$/im)
-  if (start === -1) return [source, null]
-  const after = source.slice(start)
-  const nextHeading = after.search(/\n##\s+(?!#)/)
-  if (nextHeading === -1) return [source, null]
-  const cut = start + nextHeading
-  return [source.slice(0, cut), source.slice(cut)]
+function makePre(sources: Source[]) {
+  return function Pre(props: ComponentPropsWithoutRef<'pre'>) {
+    const child = props.children
+    if (isValidElement<{ children?: ReactNode }>(child) && typeof child.props.children === 'string') {
+      const spec = parseChartSpec(child.props.children)
+      if (spec) return <ArticleChart spec={spec} sources={sources} />
+    }
+    return (
+      <pre
+        style={{ background: 'var(--cream)', border: '1px solid var(--sand)', borderRadius: '12px', padding: '16px 18px', overflowX: 'auto', fontSize: '13px', margin: '0 0 24px' }}
+        {...props}
+      />
+    )
+  }
 }
 
 export default async function ArticlePage(
@@ -81,33 +89,41 @@ export default async function ArticlePage(
   const article = allArticles.find(a => a.slug === slug)
   if (!article) notFound()
 
-  const badge = article.evidenceStrength ? evidenceBadgeStyles[article.evidenceStrength] : null
-
   // ── Reference list, and the <Cite /> marker bound to it ─
   const sources = getSourcesForSlug(slug)
+  const evidenceProfile = buildEvidenceProfile(sources)
+  const verdict = article.verdict ?? article.tldr?.[0] ?? article.excerpt
+  const takeaways = article.verdict ? article.tldr : article.tldr?.slice(1)
 
-  // ── MDX body (null when no local file exists) ─
-  // Split after the "Here's what to do" section so a newsletter block can sit
-  // mid-article, at the point a reader has just got the protocol. Falls back to
-  // a single block when the article does not use that heading.
-  let mdxContent: ReactElement | null = null
-  let mdxRest: ReactElement | null = null
+  // ── MDX body, one compiled block per `## ` section ─
+  // Known sections (protocol, evidence, mistakes, bottom line) get their own
+  // frame. A newsletter block sits right after the protocol, the point where a
+  // reader has just got something useful.
+  let sections: { kind: SectionKind; content: ReactElement }[] | null = null
   try {
     const source = getRawArticleSource(slug)
     if (source === null) throw Object.assign(new Error('no local MDX'), { code: 'ENOENT' })
-    const components = { ...mdxComponents, Cite: makeCite(sources) }
-    const options = { parseFrontmatter: true }
-    const [head, tail] = splitAfterProtocolSection(source)
-
-    mdxContent = (await compileMDX({ source: head, components, options })).content
-    mdxRest = tail ? (await compileMDX({ source: tail, components, options })).content : null
+    const base = { ...mdxComponents, Cite: makeCite(sources), pre: makePre(sources) }
+    sections = await Promise.all(
+      splitSections(source)
+        // The Research Library list below replaces a hand-written sources section.
+        .filter(section => !(section.kind === 'sources' && sources.length > 0))
+        .map(async section => ({
+        kind: section.kind,
+        content: (await compileMDX({
+          source: section.source,
+          components: { ...base, ...sectionComponentOverrides(section.kind) },
+        })).content,
+      })),
+    )
   } catch (err) {
     if ((err as { code?: string }).code !== 'ENOENT') {
       logger.error('MDX compilation failed', { slug, err: String(err) })
     }
-    mdxContent = null
-    mdxRest = null
+    sections = null
   }
+  const protocolIndex = sections?.findIndex(sec => sec.kind === 'protocol') ?? -1
+  const newsletterAfter = protocolIndex !== -1 && protocolIndex < (sections?.length ?? 0) - 1 ? protocolIndex : -1
 
   // ── Trail context ────────────────────────────────────────────────────────
   const trailContext = getTrailForArticle(slug)
@@ -156,7 +172,14 @@ export default async function ArticlePage(
       <main>
         {/* Header */}
         <div className="section-pad" style={{ background: pillarGradients[article.pillar], paddingBottom: 'clamp(48px, 10vw, 84px)', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', width: '600px', height: '600px', borderRadius: '50%', background: 'rgba(255,255,255,0.04)', top: '-200px', right: '-100px' }} />
+          {article.heroImage ? (
+            <>
+              <Image src={article.heroImage.src} alt={article.heroImage.alt} fill priority sizes="100vw" style={{ objectFit: 'cover', opacity: 0.35, mixBlendMode: 'luminosity' }} />
+              <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(15,42,63,0.85) 0%, rgba(15,42,63,0.35) 100%)' }} />
+            </>
+          ) : (
+            <ArticleHeroArt slug={slug} pillar={article.pillar} />
+          )}
           <div className="container" style={{ maxWidth: '720px', position: 'relative', zIndex: 1 }}>
 
             {/* Trail back-link + breadcrumb */}
@@ -222,44 +245,24 @@ export default async function ArticlePage(
         <section className="section-pad" style={{ background: 'var(--warm)' }}>
           <div className="container" style={{ maxWidth: '720px' }}>
 
-            {/* Excerpt pull quote */}
-            <p style={{ fontSize: '18px', lineHeight: 1.75, color: '#444440', fontWeight: 300, marginBottom: '36px', borderLeft: '3px solid var(--blue-light)', paddingLeft: '20px' }}>
-              {article.excerpt}
-            </p>
+            <EvidenceSummary
+              verdict={verdict}
+              strength={article.evidenceStrength}
+              note={article.evidenceNote}
+              takeaways={takeaways}
+              profile={evidenceProfile}
+            />
 
-            {/* TL;DR module */}
-            {article.tldr && article.tldr.length > 0 && (
-              <div style={{ background: 'var(--sky)', borderLeft: '3px solid var(--blue-mid)', borderRadius: '14px', padding: '22px 26px', marginBottom: '36px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-                  <span style={{ fontSize: '16px' }}>📋</span>
-                  <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--navy)', letterSpacing: '1px', textTransform: 'uppercase' }}>TL;DR: Key takeaways</span>
-                </div>
-                <ul style={{ margin: 0, padding: 0, listStyle: 'none' }}>
-                  {article.tldr.map((bullet, i) => (
-                    <li key={i} style={{ display: 'flex', gap: '10px', marginBottom: i < article.tldr!.length - 1 ? '10px' : 0 }}>
-                      <span style={{ color: 'var(--blue-mid)', fontWeight: 500, flexShrink: 0, marginTop: '1px' }}>→</span>
-                      <span style={{ fontSize: '14px', color: '#444440', lineHeight: 1.6 }}>{bullet}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Article body — MDX when available */}
-            {mdxContent ? (
-              <>
-                <article style={{ marginBottom: mdxRest ? 0 : '36px', maxWidth: '68ch' }}>
-                  {mdxContent}
-                </article>
-                {mdxRest && (
-                  <>
-                    <ArticleNewsletterBlock variant="mid" source="newsletter" />
-                    <article style={{ marginBottom: '36px', maxWidth: '68ch' }}>
-                      {mdxRest}
-                    </article>
-                  </>
-                )}
-              </>
+            {/* Article body: MDX when available */}
+            {sections ? (
+              <article style={{ marginBottom: '36px' }}>
+                {sections.map((sec, i) => (
+                  <div key={i}>
+                    <SectionFrame kind={sec.kind}>{sec.content}</SectionFrame>
+                    {i === newsletterAfter && <ArticleNewsletterBlock variant="mid" source="newsletter" />}
+                  </div>
+                ))}
+              </article>
             ) : article.externalArticleUrl ? (
               <div style={{ background: 'var(--cream)', borderRadius: '14px', padding: '20px 24px', marginBottom: '36px' }}>
                 <p style={{ fontSize: '14px', color: 'var(--navy)', lineHeight: 1.6, margin: '0 0 16px' }}>
@@ -299,27 +302,6 @@ export default async function ArticlePage(
                   </Link>
                   .
                 </p>
-              </div>
-            )}
-
-            {/* Evidence module */}
-            {badge && (
-              <div style={{ background: 'var(--warm)', border: '1px solid var(--sand)', borderRadius: '14px', padding: '20px 24px', marginBottom: '36px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
-                  <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--navy)', letterSpacing: '0.5px', textTransform: 'uppercase' }}>Evidence strength</span>
-                  <span style={{
-                    fontSize: '11px', fontWeight: 500, padding: '4px 12px', borderRadius: '100px',
-                    background: badge.background, color: badge.color, border: badge.border,
-                    letterSpacing: '0.5px', textTransform: 'uppercase',
-                  }}>
-                    {badge.label}
-                  </span>
-                </div>
-                {article.evidenceNote && (
-                  <p style={{ fontSize: '14px', color: '#444440', lineHeight: 1.65, fontWeight: 300, margin: 0 }}>
-                    {article.evidenceNote}
-                  </p>
-                )}
               </div>
             )}
 

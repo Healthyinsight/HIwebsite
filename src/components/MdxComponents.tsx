@@ -1,4 +1,5 @@
-import type { ComponentPropsWithoutRef, ReactNode } from 'react'
+import { Children, cloneElement, isValidElement } from 'react'
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react'
 
 /**
  * Component map for next-mdx-remote rendering of article body content.
@@ -47,36 +48,59 @@ export const mdxComponents = {
       {...props}
     />
   ),
-  ul: (props: ComponentPropsWithoutRef<'ul'>) => (
-    <ul
-      style={{
-        paddingLeft: '24px',
-        marginBottom: '24px',
-      }}
-      {...props}
-    />
+  ul: ({ children, ...props }: ComponentPropsWithoutRef<'ul'>) => (
+    <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 24px' }} {...props}>
+      {children}
+    </ul>
   ),
-  ol: (props: ComponentPropsWithoutRef<'ol'>) => (
-    <ol
-      style={{
-        paddingLeft: '24px',
-        marginBottom: '24px',
-      }}
-      {...props}
-    />
-  ),
-  li: (props: ComponentPropsWithoutRef<'li'>) => (
-    <li
-      style={{
-        fontSize: 'clamp(14px, 4vw, 16px)',
-        lineHeight: 1.7,
-        color: '#444440',
-        fontWeight: 300,
-        marginBottom: '8px',
-      }}
-      {...props}
-    />
-  ),
+  // Tailwind preflight strips list markers, so numbers are drawn here. Each
+  // <li> gets its position, and renders a numbered step instead of a dot.
+  ol: ({ children, ...props }: ComponentPropsWithoutRef<'ol'>) => {
+    const start = typeof props.start === 'number' ? props.start : 1
+    let n = start - 1
+    const items = Children.map(children, child => {
+      if (!isValidElement(child)) return child
+      n += 1
+      return cloneElement(child as ReactElement<{ step?: number }>, { step: n })
+    })
+    return (
+      <ol style={{ listStyle: 'none', padding: 0, margin: '0 0 28px', display: 'grid', gap: '14px' }} {...props}>
+        {items}
+      </ol>
+    )
+  },
+  li: ({ step, children, ...props }: ComponentPropsWithoutRef<'li'> & { step?: number }) =>
+    step !== undefined ? (
+      <li style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }} {...props}>
+        <span
+          aria-hidden
+          style={{
+            flexShrink: 0,
+            width: '30px',
+            height: '30px',
+            borderRadius: '50%',
+            background: 'var(--navy)',
+            color: 'white',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontFamily: 'var(--font-serif), Georgia, serif',
+            fontSize: '15px',
+            marginTop: '1px',
+          }}
+        >
+          {step}
+        </span>
+        <div style={{ fontSize: 'clamp(15px, 4.2vw, 16.5px)', lineHeight: 1.7, color: '#444440', fontWeight: 300, minWidth: 0 }}>
+          {children}
+        </div>
+      </li>
+    ) : (
+      <li style={{ display: 'flex', gap: '12px', fontSize: 'clamp(15px, 4.2vw, 16.5px)', lineHeight: 1.7, color: '#444440', fontWeight: 300, marginBottom: '10px' }} {...props}>
+        <span aria-hidden style={{ flexShrink: 0, width: '6px', height: '6px', borderRadius: '50%', background: 'var(--blue)', marginTop: '0.72em' }} />
+        <div style={{ minWidth: 0 }}>{children}</div>
+      </li>
+    ),
   strong: (props: ComponentPropsWithoutRef<'strong'>) => (
     <strong
       style={{

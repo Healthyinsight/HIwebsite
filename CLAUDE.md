@@ -45,6 +45,7 @@ image generator). `globals.css` stays the runtime source of truth.
 | `src/lib/schema.ts` | JSON-LD builders (Article, Organization, Person, Breadcrumb) |
 | `src/lib/levels.ts` | What the Level 1-5 badges mean |
 | `src/components/References.tsx` | Reference list plus the inline `<Cite />` marker |
+| `src/components/article/*` | Article template: verdict/evidence summary, section frames, ```json chart blocks, generated header art. Authoring guide: `docs/article-design.md` |
 | `src/lib/pillars.ts` | Shared pillar gradient map |
 | `src/components/Nav.tsx` | Two-tier navigation (primary + transparency links) |
 | `src/components/ArticleCard.tsx` | Reusable card with format badge |
